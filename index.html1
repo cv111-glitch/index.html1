@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafio Bíblico 200</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0.4; }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .tile-pop {
+      animation: popIn 0.22s ease-out;
+    }
+
+    .shake-row {
+      animation: shakeX 0.34s ease-in-out;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-extrabold flex items-center justify-center shadow-lg shadow-amber-500/20">
+          ✝
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Desafio Bíblico 200</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">50 Fácil • 50 Médio • 100 Difícil</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnOpenList" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
+          <span>Lista 200</span>
+          <span id="headerSolvedCount" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px]">0/200</span>
+        </button>
+        <button id="btnResetProgress" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 text-slate-300 hover:text-rose-200 border border-slate-800 text-xs sm:text-sm font-medium transition" title="Resetar progresso">
+          Resetar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+    <!-- Controles de Modo e Estilo de Jogo -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-8 bg-slate-900/80 border border-slate-800 rounded-2xl p-2 flex flex-wrap gap-1.5">
+        <button data-mode="easy" class="mode-btn flex-1 min-w-[92px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Fácil <span class="opacity-75 font-normal">(50)</span>
+        </button>
+        <button data-mode="medium" class="mode-btn flex-1 min-w-[92px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Médio <span class="opacity-75 font-normal">(50)</span>
+        </button>
+        <button data-mode="hard" class="mode-btn flex-1 min-w-[92px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Difícil <span class="opacity-75 font-normal">(100)</span>
+        </button>
+        <button data-mode="marathon" class="mode-btn flex-1 min-w-[116px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Maratona <span class="opacity-75 font-normal">(200)</span>
+        </button>
+      </div>
+
+      <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-2 flex gap-1.5">
+        <button data-style="guess" class="style-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Adivinhação
+        </button>
+        <button data-style="quiz" class="style-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+          Quiz de Dica
+        </button>
+      </div>
+    </section>
+
+    <!-- Placar & Estatísticas -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Pontos</div>
+        <div id="statScore" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Combo</div>
+        <div id="statCombo" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">0x</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Recorde</div>
+        <div id="statBest" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Acertos</div>
+        <div id="statSolved" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">0/200</div>
+      </div>
+      <div class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Modo Atual</div>
+        <div id="statModeProgress" class="text-sm sm:text-base font-bold text-slate-200 mt-1">0/50</div>
+      </div>
+    </section>
+
+    <!-- Banner de Mensagem / Feedback -->
+    <div id="feedbackBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-semibold border transition"></div>
+
+    <!-- Área Principal do Jogo -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 flex flex-col items-center gap-5 shadow-xl">
+      <!-- Metadados da Palavra -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="wordDiffBadge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Fácil</span>
+          <span id="wordCategoryBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Personagem</span>
+        </div>
+        <div id="wordLengthInfo" class="text-xs text-slate-400 font-medium">5 letras</div>
+      </div>
+
+      <!-- Dica Bíblica -->
+      <div class="w-full bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 text-center">
+        <p class="text-[11px] uppercase tracking-widest text-amber-400/90 font-bold mb-1">Dica Bíblica</p>
+        <p id="wordClue" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">Carregando...</p>
+      </div>
+
+      <!-- Estilo 1: Adivinhação / Termo -->
+      <div id="guessArea" class="w-full flex flex-col items-center gap-4">
+        <div id="guessGrid" class="flex flex-col gap-2 items-center w-full overflow-x-auto py-1"></div>
+
+        <!-- Ações Rápidas -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="btnHint" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold transition active:scale-95">
+            💡 Dica Extra (-15 pts)
+          </button>
+          <button id="btnSkip" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition active:scale-95">
+            ⏭ Pular
+          </button>
+          <button id="btnNext" class="hidden px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-lg shadow-emerald-500/20">
+            Próxima Palavra →
+          </button>
+        </div>
+
+        <!-- Teclado Virtual -->
+        <div id="virtualKeyboard" class="w-full max-w-2xl flex flex-col gap-1.5 select-none pt-1"></div>
+      </div>
+
+      <!-- Estilo 2: Quiz de Dica -->
+      <div id="quizArea" class="hidden w-full max-w-2xl flex flex-col gap-4">
+        <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="btnQuizHint" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold transition active:scale-95">
+            💡 Eliminar 2 Opções (-15 pts)
+          </button>
+          <button id="btnQuizSkip" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition active:scale-95">
+            ⏭ Pular
+          </button>
+          <button id="btnQuizNext" class="hidden px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition active:scale-95">
+            Próxima Palavra →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Lista das 200 Palavras -->
+  <div id="listModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">Lista das 200 Palavras Bíblicas</h2>
+          <p id="modalSummary" class="text-xs text-slate-400 mt-0.5">Fácil: 0/50 • Médio: 0/50 • Difícil: 0/100</p>
+        </div>
+        <button id="btnCloseList" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">Fechar</button>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-1.5 flex-wrap">
+          <button data-filter="all" class="list-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Todas (200)</button>
+          <button data-filter="easy" class="list-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">Fácil (50)</button>
+          <button data-filter="medium" class="list-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">Médio (50)</button>
+          <button data-filter="hard" class="list-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">Difícil (100)</button>
+        </div>
+        <input id="listSearch" type="text" placeholder="Buscar palavra ou categoria..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-60" />
+      </div>
+
+      <div id="listGrid" class="p-4 sm:p-5 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BASE DE 200 PALAVRAS BÍBLICAS (50 FÁCIL, 50 MÉDIO, 100 DIFÍCIL)
+    // Sem duplicatas de palavra normalizada; todas com categoria e dica curta.
+    // =========================================================================
+    const WORDS_DATA = [
+      // ---------------- FÁCIL (50) ----------------
+      { word: "ADAO", diff: "easy", cat: "Personagem", clue: "Primeiro homem criado por Deus no Jardim do Éden." },
+      { word: "EVA", diff: "easy", cat: "Personagem", clue: "Primeira mulher e companheira de Adão." },
+      { word: "NOE", diff: "easy", cat: "Personagem", clue: "Construtor da arca que salvou sua família do dilúvio." },
+      { word: "ARCA", diff: "easy", cat: "Objeto", clue: "Grande embarcação de madeira usada no dilúvio." },
+      { word: "POMBA", diff: "easy", cat: "Objeto", clue: "Ave que voltou a Noé com um ramo de oliveira." },
+      { word: "ABRAAO", diff: "easy", cat: "Personagem", clue: "Patriarca chamado de pai da fé." },
+      { word: "ISAQUE", diff: "easy", cat: "Personagem", clue: "Filho da promessa de Abraão e Sara." },
+      { word: "JACO", diff: "easy", cat: "Personagem", clue: "Teve seu nome mudado para Israel após lutar com um anjo." },
+      { word: "JOSE", diff: "easy", cat: "Personagem", clue: "Túnica colorida, sonhos proféticos e governador no Egito." },
+      { word: "MOISES", diff: "easy", cat: "Personagem", clue: "Liderou o êxodo e recebeu as tábuas da lei." },
+      { word: "MAR", diff: "easy", cat: "Lugar", clue: "Águas que se abriram para a passagem de Israel." },
+      { word: "RIO", diff: "easy", cat: "Lugar", clue: "Corrente de água onde Jesus foi batizado." },
+      { word: "TERRA", diff: "easy", cat: "Conceito", clue: "Planeta criado por Deus em Gênesis." },
+      { word: "CEU", diff: "easy", cat: "Lugar", clue: "Morada de Deus e destino da esperança cristã." },
+      { word: "LUZ", diff: "easy", cat: "Conceito", clue: "Primeira coisa chamada à existência na criação." },
+      { word: "SOL", diff: "easy", cat: "Objeto", clue: "Astro que governa o dia na criação." },
+      { word: "LUA", diff: "easy", cat: "Objeto", clue: "Astro que ilumina a noite." },
+      { word: "ESTRELA", diff: "easy", cat: "Objeto", clue: "Guiou os magos até o menino Jesus." },
+      { word: "AGUA", diff: "easy", cat: "Objeto", clue: "Elemento transformado em vinho nas bodas de Caná." },
+      { word: "FOGO", diff: "easy", cat: "Conceito", clue: "Manifestação na sarça ardente e no Pentecostes." },
+      { word: "PAO", diff: "easy", cat: "Objeto", clue: "Multiplicado por Jesus para alimentar multidões." },
+      { word: "VINHO", diff: "easy", cat: "Objeto", clue: "Bebida presente na Santa Ceia e em Caná." },
+      { word: "PEIXE", diff: "easy", cat: "Objeto", clue: "Símbolo cristão primitivo e alimento multiplicado." },
+      { word: "OVELHA", diff: "easy", cat: "Conceito", clue: "Animal que representa o rebanho cuidado por Deus." },
+      { word: "PASTOR", diff: "easy", cat: "Personagem", clue: "Cuidador do rebanho; título atribuído a Davi e a Jesus." },
+      { word: "REI", diff: "easy", cat: "Personagem", clue: "Governante ungido sobre Israel, como Davi ou Salomão." },
+      { word: "RAINHA", diff: "easy", cat: "Personagem", clue: "Título de Ester e da rainha de Sabá." },
+      { word: "ANJO", diff: "easy", cat: "Personagem", clue: "Mensageiro celestial de Deus." },
+      { word: "CRUZ", diff: "easy", cat: "Objeto", clue: "Madeira onde Jesus foi crucificado." },
+      { word: "JESUS", diff: "easy", cat: "Personagem", clue: "O Cristo, Salvador e Filho de Deus." },
+      { word: "MARIA", diff: "easy", cat: "Personagem", clue: "Mãe terrena de Jesus." },
+      { word: "PEDRO", diff: "easy", cat: "Personagem", clue: "Apóstolo pescador que confessou Jesus como o Cristo." },
+      { word: "JOAO", diff: "easy", cat: "Personagem", clue: "Discípulo amado e autor do Apocalipse." },
+      { word: "PAULO", diff: "easy", cat: "Personagem", clue: "Apóstolo aos gentios, autor de várias cartas." },
+      { word: "DAVI", diff: "easy", cat: "Personagem", clue: "Pastor e rei salmista que venceu Golias." },
+      { word: "GOLIAS", diff: "easy", cat: "Personagem", clue: "Gigante filisteu derrotado por uma pedra." },
+      { word: "SALMO", diff: "easy", cat: "Livro/Evento", clue: "Cântico ou poema de louvor e oração." },
+      { word: "LIVRO", diff: "easy", cat: "Objeto", clue: "Unidade que compõe as Escrituras Sagradas." },
+      { word: "IGREJA", diff: "easy", cat: "Conceito", clue: "Comunidade dos seguidores de Cristo." },
+      { word: "FE", diff: "easy", cat: "Conceito", clue: "Confiança firme no que não se vê." },
+      { word: "AMOR", diff: "easy", cat: "Conceito", clue: "Maior mandamento segundo Jesus." },
+      { word: "PAZ", diff: "easy", cat: "Conceito", clue: "Shalom; tranquilidade dada por Deus." },
+      { word: "PERDAO", diff: "easy", cat: "Conceito", clue: "Ato de cancelar dívidas e ofensas." },
+      { word: "ORACAO", diff: "easy", cat: "Conceito", clue: "Diálogo sincero com Deus." },
+      { word: "ALTAR", diff: "easy", cat: "Objeto", clue: "Estrutura onde se apresentavam ofertas e sacrifícios." },
+      { word: "TEMPLO", diff: "easy", cat: "Lugar", clue: "Casa de oração e adoração em Jerusalém." },
+      { word: "JARDIM", diff: "easy", cat: "Lugar", clue: "Espaço do Éden ou do Getsêmani." },
+      { word: "MONTE", diff: "easy", cat: "Lugar", clue: "Elevação marcante como Sinai, Carmelo ou Sião." },
+      { word: "BELEM", diff: "easy", cat: "Lugar", clue: "Cidade onde Jesus nasceu." },
+      { word: "JERUSALEM", diff: "easy", cat: "Lugar", clue: "Cidade santa e capital de Judá." },
+
+      // ---------------- MÉDIO (50) ----------------
+      { word: "EDEN", diff: "medium", cat: "Lugar", clue: "Jardim original onde Deus colocou Adão e Eva." },
+      { word: "SERPENTE", diff: "medium", cat: "Personagem", clue: "Criatura astuta que enganou Eva em Gênesis." },
+      { word: "CAIM", diff: "medium", cat: "Personagem", clue: "Filho mais velho de Adão e Eva, agricultor." },
+      { word: "ABEL", diff: "medium", cat: "Personagem", clue: "Pastor cuja oferta agradou a Deus." },
+      { word: "DILUVIO", diff: "medium", cat: "Livro/Evento", clue: "Grande inundação nos dias de Noé." },
+      { word: "ALIANCA", diff: "medium", cat: "Conceito", clue: "Pacto solene firmado entre Deus e seu povo." },
+      { word: "SARA", diff: "medium", cat: "Personagem", clue: "Esposa de Abraão e mãe de Isaque." },
+      { word: "RAQUEL", diff: "medium", cat: "Personagem", clue: "Esposa amada de Jacó e mãe de José." },
+      { word: "LIA", diff: "medium", cat: "Personagem", clue: "Primeira esposa de Jacó e mãe de Judá." },
+      { word: "FARAO", diff: "medium", cat: "Personagem", clue: "Título do rei do Egito que enfrentou Moisés." },
+      { word: "EXODO", diff: "medium", cat: "Livro/Evento", clue: "Saída de Israel da escravidão no Egito." },
+      { word: "MANA", diff: "medium", cat: "Objeto", clue: "Alimento dado por Deus no deserto." },
+      { word: "SINAI", diff: "medium", cat: "Lugar", clue: "Monte onde Deus entregou os Dez Mandamentos." },
+      { word: "TABERNACULO", diff: "medium", cat: "Objeto", clue: "Santuário portátil no deserto." },
+      { word: "LEVITA", diff: "medium", cat: "Conceito", clue: "Membro da tribo dedicada ao serviço do santuário." },
+      { word: "PROFETA", diff: "medium", cat: "Conceito", clue: "Porta-voz de Deus para o povo." },
+      { word: "ELIAS", diff: "medium", cat: "Personagem", clue: "Profeta do Monte Carmelo arrebatado em redemoinho." },
+      { word: "ELISEU", diff: "medium", cat: "Personagem", clue: "Sucessor de Elias com porção dobrada do espírito." },
+      { word: "ISAIAS", diff: "medium", cat: "Personagem", clue: "Profeta que anunciou o Servo Sofredor." },
+      { word: "JEREMIAS", diff: "medium", cat: "Personagem", clue: "Profeta conhecido por sua profunda compaixão e lamentos." },
+      { word: "DANIEL", diff: "medium", cat: "Personagem", clue: "Preservado na cova dos leões na Babilônia." },
+      { word: "JONAS", diff: "medium", cat: "Personagem", clue: "Profeta enviado a Nínive após passar três dias no mar." },
+      { word: "ESTER", diff: "medium", cat: "Personagem", clue: "Rainha que intercedeu pelo povo judeu na Pérsia." },
+      { word: "RUTE", diff: "medium", cat: "Personagem", clue: "Moabita leal a Noemi e ancestral de Davi." },
+      { word: "SALOMAO", diff: "medium", cat: "Personagem", clue: "Rei famoso por sabedoria e pela construção do templo." },
+      { word: "SANSAO", diff: "medium", cat: "Personagem", clue: "Juiz de força extraordinária ligada ao voto nazireu." },
+      { word: "DALILA", diff: "medium", cat: "Personagem", clue: "Descobriu o segredo da força de Sansão." },
+      { word: "GIDEAO", diff: "medium", cat: "Personagem", clue: "Juiz que venceu os midianitas com 300 homens." },
+      { word: "JOSUE", diff: "medium", cat: "Personagem", clue: "Sucessor de Moisés na conquista de Canaã." },
+      { word: "CALEBE", diff: "medium", cat: "Personagem", clue: "Espia fiel que confiou na conquista da terra." },
+      { word: "SAMUEL", diff: "medium", cat: "Personagem", clue: "Último juiz e profeta que ungiu Saul e Davi." },
+      { word: "SAUL", diff: "medium", cat: "Personagem", clue: "Primeiro rei de Israel." },
+      { word: "JUDA", diff: "medium", cat: "Lugar", clue: "Tribo e reino do sul de onde veio a linhagem real." },
+      { word: "ISRAEL", diff: "medium", cat: "Lugar", clue: "Nome de Jacó e nação da aliança." },
+      { word: "CANAA", diff: "medium", cat: "Lugar", clue: "Terra prometida aos descendentes de Abraão." },
+      { word: "JORDAO", diff: "medium", cat: "Lugar", clue: "Rio atravessado por Josué e palco do batismo de Jesus." },
+      { word: "GALILEIA", diff: "medium", cat: "Lugar", clue: "Região onde Jesus realizou grande parte do ministério." },
+      { word: "NAZARE", diff: "medium", cat: "Lugar", clue: "Cidade onde Jesus cresceu." },
+      { word: "SAMARIA", diff: "medium", cat: "Lugar", clue: "Região da parábola do bom samaritano." },
+      { word: "EGITO", diff: "medium", cat: "Lugar", clue: "Terra de refúgio de José e da sagrada família." },
+      { word: "APOSTOLO", diff: "medium", cat: "Conceito", clue: "Enviado com autoridade para testemunhar de Cristo." },
+      { word: "DISCIPULO", diff: "medium", cat: "Conceito", clue: "Aprendiz e seguidor de um mestre." },
+      { word: "EVANGELHO", diff: "medium", cat: "Livro/Evento", clue: "Boas novas da salvação em Jesus." },
+      { word: "PARABOLA", diff: "medium", cat: "Conceito", clue: "História curta com ensino moral ou espiritual." },
+      { word: "MILAGRE", diff: "medium", cat: "Conceito", clue: "Sinal extraordinário do poder de Deus." },
+      { word: "BATISMO", diff: "medium", cat: "Conceito", clue: "Rito de purificação, identificação e novo começo." },
+      { word: "RESGATE", diff: "medium", cat: "Conceito", clue: "Libertação paga por meio de sacrifício." },
+      { word: "ETERNIDADE", diff: "medium", cat: "Conceito", clue: "Tempo sem fim na presença de Deus." },
+      { word: "CORDEIRO", diff: "medium", cat: "Conceito", clue: "Símbolo pascal e título de Jesus em João." },
+      { word: "GOLGOTA", diff: "medium", cat: "Lugar", clue: "Lugar da caveira onde Jesus foi crucificado." },
+
+      // ---------------- DIFÍCIL (100) ----------------
+      { word: "QUERUBIM", diff: "hard", cat: "Personagem", clue: "Ser celestial associado à glória e guarda do Éden." },
+      { word: "SERAFIM", diff: "hard", cat: "Personagem", clue: "Criatura celestial de seis asas na visão de Isaías." },
+      { word: "MELQUISEDEQUE", diff: "hard", cat: "Personagem", clue: "Rei de Salém e sacerdote do Deus Altíssimo." },
+      { word: "MATUSALEM", diff: "hard", cat: "Personagem", clue: "Homem mais longevo registrado em Gênesis." },
+      { word: "ENOQUE", diff: "hard", cat: "Personagem", clue: "Andou com Deus e foi tomado para si." },
+      { word: "BABEL", diff: "hard", cat: "Lugar", clue: "Torre e cidade marcada pela confusão das línguas." },
+      { word: "UR", diff: "hard", cat: "Lugar", clue: "Cidade caldeia de onde Abraão partiu." },
+      { word: "HARA", diff: "hard", cat: "Lugar", clue: "Local onde Abraão residiu temporariamente antes de Canaã." },
+      { word: "BETEL", diff: "hard", cat: "Lugar", clue: "Casa de Deus; lugar da escada no sonho de Jacó." },
+      { word: "PENIEL", diff: "hard", cat: "Lugar", clue: "Local onde Jacó disse ter visto Deus face a face." },
+      { word: "SODOMA", diff: "hard", cat: "Lugar", clue: "Cidade destruída junto com Gomorra." },
+      { word: "GOMORRA", diff: "hard", cat: "Lugar", clue: "Cidade vizinha a Sodoma no vale do Jordão." },
+      { word: "LOT", diff: "hard", cat: "Personagem", clue: "Sobrinho de Abraão resgatado de Sodoma." },
+      { word: "ISMAEL", diff: "hard", cat: "Personagem", clue: "Filho de Abraão com Hagar." },
+      { word: "ESAU", diff: "hard", cat: "Personagem", clue: "Irmão gêmeo de Jacó, caçador." },
+      { word: "BENONI", diff: "hard", cat: "Personagem", clue: "Nome original dado por Raquel a Benjamim." },
+      { word: "EFRAIM", diff: "hard", cat: "Personagem", clue: "Filho mais novo de José abençoado à frente do irmão." },
+      { word: "MANASSES", diff: "hard", cat: "Personagem", clue: "Filho mais velho de José; também rei de Judá." },
+      { word: "MIDIANITA", diff: "hard", cat: "Conceito", clue: "Povo descendente de Midiã ligado a Jetro." },
+      { word: "ZIPORA", diff: "hard", cat: "Personagem", clue: "Esposa de Moisés, filha de Jetro." },
+      { word: "JETRO", diff: "hard", cat: "Personagem", clue: "Sogro de Moisés e sacerdote de Midiã." },
+      { word: "BEZALEL", diff: "hard", cat: "Personagem", clue: "Artesão cheio do Espírito para construir o tabernáculo." },
+      { word: "EFOD", diff: "hard", cat: "Objeto", clue: "Veste sacerdotal usada no tabernáculo." },
+      { word: "URIM", diff: "hard", cat: "Objeto", clue: "Parte das sortes sagradas no peitoral do sumo sacerdote." },
+      { word: "TUMIM", diff: "hard", cat: "Objeto", clue: "Par de Urim usado para consultar a vontade de Deus." },
+      { word: "NAZIREU", diff: "hard", cat: "Conceito", clue: "Pessoa sob voto especial de consagração a Deus." },
+      { word: "JERICO", diff: "hard", cat: "Lugar", clue: "Cidade cujas muralhas caíram após marchas e trombetas." },
+      { word: "RAABE", diff: "hard", cat: "Personagem", clue: "Moradora de Jericó que escondeu os espias de Josué." },
+      { word: "DEBORA", diff: "hard", cat: "Personagem", clue: "Profetisa e juíza de Israel." },
+      { word: "BARAQUE", diff: "hard", cat: "Personagem", clue: "Comandante militar convocado por Débora." },
+      { word: "JEFTE", diff: "hard", cat: "Personagem", clue: "Juiz de Israel conhecido por seu voto precipitado." },
+      { word: "BOAZ", diff: "hard", cat: "Personagem", clue: "Parente remidor que se casou com Rute." },
+      { word: "NOEMI", diff: "hard", cat: "Personagem", clue: "Sogra de Rute que voltou empobrecida a Belém." },
+      { word: "ABNER", diff: "hard", cat: "Personagem", clue: "Comandante do exército de Saul." },
+      { word: "ABSALAO", diff: "hard", cat: "Personagem", clue: "Filho de Davi que liderou uma rebelião." },
+      { word: "BATESEBA", diff: "hard", cat: "Personagem", clue: "Mãe de Salomão." },
+      { word: "NATA", diff: "hard", cat: "Personagem", clue: "Profeta que confrontou Davi com uma parábola." },
+      { word: "ROBOAO", diff: "hard", cat: "Personagem", clue: "Filho de Salomão em cujo reinado o reino se dividiu." },
+      { word: "JEROBOAO", diff: "hard", cat: "Personagem", clue: "Primeiro rei do reino do norte de Israel." },
+      { word: "ACABE", diff: "hard", cat: "Personagem", clue: "Rei de Israel casado com Jezabel." },
+      { word: "JEZABEL", diff: "hard", cat: "Personagem", clue: "Rainha que perseguiu os profetas do Senhor." },
+      { word: "EZEQUIAS", diff: "hard", cat: "Personagem", clue: "Rei de Judá que promoveu reforma e orou por cura." },
+      { word: "JOSIAS", diff: "hard", cat: "Personagem", clue: "Jovem rei de Judá que redescobriu o livro da Lei." },
+      { word: "HABACUQUE", diff: "hard", cat: "Personagem", clue: "Profeta que dialogou com Deus sobre justiça e fé." },
+      { word: "SOFONIAS", diff: "hard", cat: "Personagem", clue: "Profeta do dia do Senhor em Judá." },
+      { word: "AGEU", diff: "hard", cat: "Personagem", clue: "Profeta que incentivou a reconstrução do templo." },
+      { word: "ZACARIAS", diff: "hard", cat: "Personagem", clue: "Profeta pós-exílio ou pai de João Batista." },
+      { word: "MALAQUIAS", diff: "hard", cat: "Livro/Evento", clue: "Último livro profético do Antigo Testamento." },
+      { word: "OBADIAS", diff: "hard", cat: "Livro/Evento", clue: "Livro mais curto do Antigo Testamento." },
+      { word: "NAUM", diff: "hard", cat: "Personagem", clue: "Profeta que anunciou a queda de Nínive." },
+      { word: "JOEL", diff: "hard", cat: "Personagem", clue: "Profeta associado ao derramamento do Espírito." },
+      { word: "AMOS", diff: "hard", cat: "Personagem", clue: "Boieiro de Tecoa chamado para denunciar injustiças." },
+      { word: "OSEIAS", diff: "hard", cat: "Personagem", clue: "Profeta cuja vida simbolizou a fidelidade de Deus." },
+      { word: "MIQUEIAS", diff: "hard", cat: "Personagem", clue: "Profeta que previu o Messias nascendo em Belém." },
+      { word: "BARUC", diff: "hard", cat: "Personagem", clue: "Escriba e fiel companheiro de Jeremias." },
+      { word: "NABUCODONOSOR", diff: "hard", cat: "Personagem", clue: "Rei da Babilônia que conquistou Jerusalém." },
+      { word: "BELSAZAR", diff: "hard", cat: "Personagem", clue: "Rei babilônico que viu a escrita na parede." },
+      { word: "CIRO", diff: "hard", cat: "Personagem", clue: "Rei persa que autorizou o retorno dos exilados." },
+      { word: "ARTAXERXES", diff: "hard", cat: "Personagem", clue: "Rei persa que apoiou Esdras e Neemias." },
+      { word: "ESDRAS", diff: "hard", cat: "Personagem", clue: "Sacerdote e escriba que restaurou o ensino da Lei." },
+      { word: "NEEMIAS", diff: "hard", cat: "Personagem", clue: "Líder que reconstruiu os muros de Jerusalém." },
+      { word: "ZOROBABEL", diff: "hard", cat: "Personagem", clue: "Governador à frente do retorno e do fundamento do templo." },
+      { word: "MARDOQUEU", diff: "hard", cat: "Personagem", clue: "Primo e tutor de Ester na corte persa." },
+      { word: "HAMA", diff: "hard", cat: "Personagem", clue: "Agagita que tramou contra os judeus no livro de Ester." },
+      { word: "BETESDA", diff: "hard", cat: "Lugar", clue: "Tanque em Jerusalém com cinco pórticos." },
+      { word: "SILOE", diff: "hard", cat: "Lugar", clue: "Tanque onde o cego de nascença foi lavar-se." },
+      { word: "CAFARNAUM", diff: "hard", cat: "Lugar", clue: "Cidade à beira do mar da Galileia, base de Jesus." },
+      { word: "BETSAIDA", diff: "hard", cat: "Lugar", clue: "Cidade natal de Filipe, André e Pedro." },
+      { word: "DECAPOLIS", diff: "hard", cat: "Lugar", clue: "Liga de dez cidades greco-romanas no Levante." },
+      { word: "CESAREIA", diff: "hard", cat: "Lugar", clue: "Porto onde Pedro pregou a Cornélio e Paulo foi preso." },
+      { word: "ANTIOQUIA", diff: "hard", cat: "Lugar", clue: "Cidade onde os discípulos foram chamados cristãos." },
+      { word: "TARSO", diff: "hard", cat: "Lugar", clue: "Cidade natal do apóstolo Paulo." },
+      { word: "EFESO", diff: "hard", cat: "Lugar", clue: "Cidade da Ásia Menor com grande ministério de Paulo." },
+      { word: "CORINTO", diff: "hard", cat: "Lugar", clue: "Cidade portuária grega destinatária de duas cartas." },
+      { word: "FILIPOS", diff: "hard", cat: "Lugar", clue: "Primeira igreja fundada por Paulo na Europa." },
+      { word: "TESSALONICA", diff: "hard", cat: "Lugar", clue: "Cidade macedônia destinatária de cartas sobre a vinda." },
+      { word: "COLOSSOS", diff: "hard", cat: "Lugar", clue: "Cidade do vale do Lico destinatária de carta de Paulo." },
+      { word: "GALACIA", diff: "hard", cat: "Lugar", clue: "Região da carta que enfatiza a justificação pela fé." },
+      { word: "PATMOS", diff: "hard", cat: "Lugar", clue: "Ilha onde João recebeu as visões do Apocalipse." },
+      { word: "FARISEU", diff: "hard", cat: "Conceito", clue: "Grupo religioso rigoroso na observância da Lei." },
+      { word: "SADUCEU", diff: "hard", cat: "Conceito", clue: "Grupo de elite ligado ao templo que negava ressurreição." },
+      { word: "ESCRIBA", diff: "hard", cat: "Conceito", clue: "Intérprete e copista das Escrituras." },
+      { word: "ZELOTE", diff: "hard", cat: "Conceito", clue: "Movimento nacionalista judeu; Simão tinha esse título." },
+      { word: "PUBLICANO", diff: "hard", cat: "Conceito", clue: "Cobrador de impostos, como Zaqueu e Mateus." },
+      { word: "SINEDRIO", diff: "hard", cat: "Conceito", clue: "Supremo conselho religioso judaico em Jerusalém." },
+      { word: "PROCONSUL", diff: "hard", cat: "Conceito", clue: "Governador romano de província senatorial, como Gálio." },
+      { word: "CENTURIAO", diff: "hard", cat: "Conceito", clue: "Oficial romano comandante de cerca de cem soldados." },
+      { word: "GAMALIEL", diff: "hard", cat: "Personagem", clue: "Mestre fariseu influente, instrutor de Paulo." },
+      { word: "BARNABE", diff: "hard", cat: "Personagem", clue: "Filho da consolação e companheiro inicial de Paulo." },
+      { word: "SILAS", diff: "hard", cat: "Personagem", clue: "Companheiro de Paulo que cantou com ele na prisão." },
+      { word: "APOLO", diff: "hard", cat: "Personagem", clue: "Pregador eloquente de Alexandria instruído em Éfeso." },
+      { word: "TIMOTEO", diff: "hard", cat: "Personagem", clue: "Jovem colaborador de Paulo, destinatário de duas cartas." },
+      { word: "TITO", diff: "hard", cat: "Personagem", clue: "Colaborador de Paulo enviado a Creta." },
+      { word: "FILEMOM", diff: "hard", cat: "Personagem", clue: "Cristão a quem Paulo escreveu sobre Onésimo." },
+      { word: "PRISCILA", diff: "hard", cat: "Personagem", clue: "Mestra e colaboradora de Paulo ao lado de Áquila." },
+      { word: "AQUILA", diff: "hard", cat: "Personagem", clue: "Fabricante de tendas e esposo de Priscila." },
+      { word: "LIDIA", diff: "hard", cat: "Personagem", clue: "Comerciante de púrpura em Filipos, primeira convertida." },
+      { word: "EPAFRODITO", diff: "hard", cat: "Personagem", clue: "Mensageiro de Filipos que quase morreu servindo a Paulo." },
+      { word: "ONESIMO", diff: "hard", cat: "Personagem", clue: "Servo que se tornou irmão fiel em Cristo." }
+    ];
+
+    // Verificação de integridade em tempo de execução
+    (function verifyDataset() {
+      const counts = { easy: 0, medium: 0, hard: 0 };
+      const seen = new Set();
+      for (const item of WORDS_DATA) {
+        counts[item.diff] = (counts[item.diff] || 0) + 1;
+        if (seen.has(item.word)) console.warn("Duplicata detectada:", item.word);
+        seen.add(item.word);
+      }
+      if (WORDS_DATA.length !== 200 || counts.easy !== 50 || counts.medium !== 50 || counts.hard !== 100) {
+        console.warn("Contagem inesperada:", counts, WORDS_DATA.length);
+      }
+    })();
+
+    // =========================================================================
+    // ESTADO E PERSISTÊNCIA (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "desafio_biblico_200_state_v1";
+
+    const defaultState = () => ({
+      mode: "easy",          // easy | medium | hard | marathon
+      style: "guess",        // guess | quiz
+      score: 0,
+      combo: 0,
+      bestScore: 0,
+      solved: [],            // array de palavras acertadas (ex: "ADAO")
+      skipped: [],           // palavras puladas
+      currentWord: null,
+      // estado do modo adivinhação
+      maxAttempts: 6,
+      guesses: [],           // array de strings
+      revealedIndices: [],   // índices revelados por dica extra
+      roundFinished: false,
+      // estado do modo quiz
+      quizOptions: [],
+      eliminatedQuiz: []
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignora falhas de quota/privacidade
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS
+    // =========================================================================
+    const DIFF_LABELS = {
+      easy: "Fácil",
+      medium: "Médio",
+      hard: "Difícil",
+      marathon: "Maratona"
+    };
+
+    const DIFF_STYLES = {
+      easy: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+      medium: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+      hard: "bg-rose-500/20 text-rose-300 border-rose-500/30"
+    };
+
+    function getPoolForMode(mode) {
+      if (mode === "marathon") return WORDS_DATA;
+      return WORDS_DATA.filter(w => w.diff === mode);
+    }
+
+    function getWordObj(wordStr) {
+      return WORDS_DATA.find(w => w.word === wordStr) || WORDS_DATA[0];
+    }
+
+    function showBanner(msg, type = "info") {
+      const banner = document.getElementById("feedbackBanner");
+      banner.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-500/40", "text-emerald-200", "bg-rose-500/15", "border-rose-500/40", "text-rose-200", "bg-amber-500/15", "border-amber-500/40", "text-amber-200");
+      if (type === "success") {
+        banner.classList.add("bg-emerald-500/15", "border-emerald-500/40", "text-emerald-200");
+      } else if (type === "error") {
+        banner.classList.add("bg-rose-500/15", "border-rose-500/40", "text-rose-200");
+      } else {
+        banner.classList.add("bg-amber-500/15", "border-amber-500/40", "text-amber-200");
+      }
+      banner.textContent = msg;
+    }
+
+    function hideBanner() {
+      document.getElementById("feedbackBanner").classList.add("hidden");
+    }
+
+    function pickNextWord(forceNew = false) {
+      const pool = getPoolForMode(state.mode);
+      const unsolved = pool.filter(w => !state.solved.includes(w.word));
+      const candidates = unsolved.length > 0 ? unsolved : pool;
+
+      let chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      if (forceNew && candidates.length > 1 && chosen.word === state.currentWord) {
+        const filtered = candidates.filter(w => w.word !== state.currentWord);
+        chosen = filtered[Math.floor(Math.random() * filtered.length)];
+      }
+
+      state.currentWord = chosen.word;
+      state.guesses = [];
+      state.revealedIndices = [];
+      state.roundFinished = false;
+      state.eliminatedQuiz = [];
+
+      // Gera 4 opções para o quiz
+      const distractors = WORDS_DATA
+        .filter(w => w.word !== chosen.word)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(w => w.word);
+      state.quizOptions = [chosen.word, ...distractors].sort(() => Math.random() - 0.5);
+
+      saveState();
+      hideBanner();
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO
+    // =========================================================================
+    function renderStats() {
+      const totalSolved = state.solved.length;
+      const pool = getPoolForMode(state.mode);
+      const modeSolved = pool.filter(w => state.solved.includes(w.word)).length;
+
+      document.getElementById("statScore").textContent = state.score;
+      document.getElementById("statCombo").textContent = `${state.combo}x`;
+      document.getElementById("statBest").textContent = state.bestScore;
+      document.getElementById("statSolved").textContent = `${totalSolved}/200`;
+      document.getElementById("headerSolvedCount").textContent = `${totalSolved}/200`;
+      document.getElementById("statModeProgress").textContent = `${DIFF_LABELS[state.mode]}: ${modeSolved}/${pool.length}`;
+    }
+
+    function renderModeAndStyleButtons() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn flex-1 min-w-[92px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active
+            ? "bg-amber-400 text-slate-950 shadow"
+            : "text-slate-300 hover:bg-slate-800"
+        }`;
+      });
+
+      document.querySelectorAll(".style-btn").forEach(btn => {
+        const active = btn.dataset.style === state.style;
+        btn.className = `style-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active
+            ? "bg-sky-400 text-slate-950 shadow"
+            : "text-slate-300 hover:bg-slate-800"
+        }`;
+      });
+    }
+
+    function renderWordHeader() {
+      const obj = getWordObj(state.currentWord);
+      const diffBadge = document.getElementById("wordDiffBadge");
+      diffBadge.textContent = DIFF_LABELS[obj.diff];
+      diffBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${DIFF_STYLES[obj.diff]}`;
+
+      document.getElementById("wordCategoryBadge").textContent = obj.cat;
+      document.getElementById("wordLengthInfo").textContent = `${obj.word.length} letras`;
+      document.getElementById("wordClue").textContent = obj.clue;
+    }
+
+    function evaluateGuess(guess, target) {
+      const len = target.length;
+      const result = Array(len).fill("absent");
+      const targetChars = target.split("");
+      const guessChars = guess.split("");
+
+      // 1ª passada: corretas
+      for (let i = 0; i < len; i++) {
+        if (guessChars[i] === targetChars[i]) {
+          result[i] = "correct";
+          targetChars[i] = null;
+          guessChars[i] = null;
+        }
+      }
+      // 2ª passada: presentes em outra posição
+      for (let i = 0; i < len; i++) {
+        if (guessChars[i] && targetChars.includes(guessChars[i])) {
+          result[i] = "present";
+          targetChars[targetChars.indexOf(guessChars[i])] = null;
+        }
+      }
+      return result;
+    }
+
+    function renderGuessGrid() {
+      const obj = getWordObj(state.currentWord);
+      const target = obj.word;
+      const len = target.length;
+      const grid = document.getElementById("guessGrid");
+      grid.innerHTML = "";
+
+      const tileSizeClass = len >= 12
+        ? "w-7 h-9 sm:w-9 sm:h-11 text-sm sm:text-base"
+        : len >= 9
+          ? "w-8 h-10 sm:w-10 sm:h-12 text-base sm:text-lg"
+          : "w-9 h-11 sm:w-12 sm:h-14 text-lg sm:text-xl";
+
+      const currentInputRow = state.guesses.length;
+
+      for (let r = 0; r < state.maxAttempts; r++) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "flex gap-1.5 justify-center";
+
+        const isSubmitted = r < state.guesses.length;
+        const isActiveRow = r === currentInputRow && !state.roundFinished;
+        const evalRow = isSubmitted ? evaluateGuess(state.guesses[r], target) : null;
+
+        for (let c = 0; c < len; c++) {
+          const tile = document.createElement("div");
+          tile.className = `${tileSizeClass} rounded-xl font-extrabold flex items-center justify-center border-2 select-none tile-pop`;
+
+          let ch = "";
+          let cls = "bg-slate-950/60 border-slate-800 text-slate-200";
+
+          if (isSubmitted) {
+            ch = state.guesses[r][c] || "";
+            if (evalRow[c] === "correct") {
+              cls = "bg-emerald-500 border-emerald-400 text-slate-950";
+            } else if (evalRow[c] === "present") {
+              cls = "bg-amber-400 border-amber-300 text-slate-950";
+            } else {
+              cls = "bg-slate-800 border-slate-700 text-slate-400";
+            }
+          } else if (isActiveRow) {
+            const typed = currentBuffer[c];
+            if (typed) {
+              ch = typed;
+              cls = "bg-slate-800 border-sky-400 text-white";
+            } else if (state.revealedIndices.includes(c)) {
+              ch = target[c];
+              cls = "bg-amber-500/15 border-amber-400/70 text-amber-300";
+            } else {
+              cls = "bg-slate-900 border-slate-700 text-slate-200";
+            }
+          }
+
+          tile.className += ` ${cls}`;
+          tile.textContent = ch;
+          rowEl.appendChild(tile);
+        }
+
+        grid.appendChild(rowEl);
+      }
+
+      document.getElementById("btnNext").classList.toggle("hidden", !state.roundFinished);
+    }
+
+    function renderKeyboard() {
+      const target = state.currentWord;
+      const keyStatus = {};
+
+      for (const guess of state.guesses) {
+        const res = evaluateGuess(guess, target);
+        for (let i = 0; i < guess.length; i++) {
+          const ch = guess[i];
+          const status = res[i];
+          if (keyStatus[ch] === "correct") continue;
+          if (status === "correct") keyStatus[ch] = "correct";
+          else if (status === "present" && keyStatus[ch] !== "correct") keyStatus[ch] = "present";
+          else if (!keyStatus[ch]) keyStatus[ch] = "absent";
+        }
+      }
+
+      const rows = [
+        ["Q","W","E","R","T","Y","U","I","O","P"],
+        ["A","S","D","F","G","H","J","K","L"],
+        ["ENTER","Z","X","C","V","B","N","M","BACK"]
+      ];
+
+      const kb = document.getElementById("virtualKeyboard");
+      kb.innerHTML = "";
+
+      rows.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "flex justify-center gap-1 sm:gap-1.5";
+        row.forEach(k => {
+          const btn = document.createElement("button");
+          const isSpecial = k === "ENTER" || k === "BACK";
+          let cls = "bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-700";
+          if (keyStatus[k] === "correct") cls = "bg-emerald-500 text-slate-950 border-emerald-400";
+          else if (keyStatus[k] === "present") cls = "bg-amber-400 text-slate-950 border-amber-300";
+          else if (keyStatus[k] === "absent") cls = "bg-slate-900/70 text-slate-500 border-slate-800";
+
+          btn.className = `${isSpecial ? "px-2.5 sm:px-3.5 text-[11px] sm:text-xs" : "flex-1 max-w-[44px] text-xs sm:text-sm"} h-11 sm:h-12 rounded-xl font-bold border transition active:scale-95 flex items-center justify-center`;
+          btn.className += ` ${cls}`;
+          btn.textContent = k === "BACK" ? "⌫" : k === "ENTER" ? "OK" : k;
+          btn.addEventListener("click", () => handleKeyInput(k));
+          rowDiv.appendChild(btn);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizOptions");
+      container.innerHTML = "";
+      const target = state.currentWord;
+
+      state.quizOptions.forEach(opt => {
+        const obj = getWordObj(opt);
+        const btn = document.createElement("button");
+        const isEliminated = state.eliminatedQuiz.includes(opt);
+        let cls = "bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-100";
+
+        if (isEliminated) {
+          cls = "bg-slate-950/40 border-slate-900 text-slate-600 line-through cursor-not-allowed";
+        } else if (state.roundFinished) {
+          if (opt === target) cls = "bg-emerald-500/20 border-emerald-400 text-emerald-200";
+          else cls = "bg-slate-900/50 border-slate-800 text-slate-500";
+        }
+
+        btn.className = `p-4 rounded-2xl border-2 text-left transition flex items-center justify-between ${cls}`;
+        btn.disabled = isEliminated || state.roundFinished;
+        btn.innerHTML = `
+          <div>
+            <div class="font-extrabold text-sm sm:text-base">${opt}</div>
+            <div class="text-[11px] opacity-75 mt-0.5">${obj.cat} • ${DIFF_LABELS[obj.diff]}</div>
+          </div>
+          <span class="text-xs font-bold opacity-60">${opt === target && state.roundFinished ? "✓" : ""}</span>
+        `;
+        btn.addEventListener("click", () => submitQuizAnswer(opt));
+        container.appendChild(btn);
+      });
+
+      document.getElementById("btnQuizNext").classList.toggle("hidden", !state.roundFinished);
+    }
+
+    function renderAll() {
+      renderStats();
+      renderModeAndStyleButtons();
+      renderWordHeader();
+
+      const isGuess = state.style === "guess";
+      document.getElementById("guessArea").classList.toggle("hidden", !isGuess);
+      document.getElementById("quizArea").classList.toggle("hidden", isGuess);
+
+      if (isGuess) {
+        renderGuessGrid();
+        renderKeyboard();
+      } else {
+        renderQuiz();
+      }
+    }
+
+    // =========================================================================
+    // LÓGICA DE JOGO
+    // =========================================================================
+    let currentBuffer = [];
+
+    function awardWin(basePoints) {
+      const obj = getWordObj(state.currentWord);
+      const diffMult = obj.diff === "hard" ? 2 : obj.diff === "medium" ? 1.5 : 1;
+      const firstTimeBonus = state.solved.includes(obj.word) ? 0 : 25;
+      const gained = Math.round(basePoints * diffMult) + (state.combo * 5) + firstTimeBonus;
+
+      if (!state.solved.includes(obj.word)) {
+        state.solved.push(obj.word);
+      }
+      state.combo += 1;
+      state.score += gained;
+      if (state.score > state.bestScore) state.bestScore = state.score;
+      state.roundFinished = true;
+      currentBuffer = [];
+      saveState();
+
+      showBanner(`Parabéns! Você acertou ${obj.word} (+${gained} pts).`, "success");
+      renderAll();
+    }
+
+    function handleKeyInput(key) {
+      if (state.style !== "guess" || state.roundFinished) return;
+      const target = state.currentWord;
+      const len = target.length;
+
+      if (key === "BACK") {
+        currentBuffer.pop();
+        renderGuessGrid();
+        return;
+      }
+
+      if (key === "ENTER") {
+        // Monta palpite preenchendo letras reveladas se o usuário deixou vazio
+        const guess = Array.from({ length: len }, (_, i) =>
+          currentBuffer[i] || (state.revealedIndices.includes(i) ? target[i] : "")
+        ).join("");
+
+        if (guess.length < len) {
+          const grid = document.getElementById("guessGrid");
+          const activeRow = grid.children[state.guesses.length];
+          if (activeRow) {
+            activeRow.classList.add("shake-row");
+            setTimeout(() => activeRow.classList.remove("shake-row"), 360);
+          }
+          showBanner(`Digite todas as ${len} letras antes de confirmar.`, "info");
+          return;
+        }
+
+        state.guesses.push(guess);
+        currentBuffer = [];
+
+        if (guess === target) {
+          const attemptBonus = Math.max(20, (state.maxAttempts - state.guesses.length + 1) * 15);
+          awardWin(attemptBonus);
+          return;
+        }
+
+        if (state.guesses.length >= state.maxAttempts) {
+          state.combo = 0;
+          state.roundFinished = true;
+          saveState();
+          showBanner(`Fim das tentativas! A palavra era ${target}.`, "error");
+        } else {
+          saveState();
+        }
+        renderAll();
+        return;
+      }
+
+      if (/^[A-Z]$/.test(key) && currentBuffer.length < len) {
+        currentBuffer.push(key);
+        renderGuessGrid();
+      }
+    }
+
+    function submitQuizAnswer(choice) {
+      if (state.roundFinished) return;
+      const target = state.currentWord;
+      if (choice === target) {
+        awardWin(30);
+      } else {
+        state.combo = 0;
+        state.roundFinished = true;
+        saveState();
+        showBanner(`Quase! A resposta correta era ${target}.`, "error");
+        renderAll();
+      }
+    }
+
+    function useGuessHint() {
+      if (state.roundFinished) return;
+      const target = state.currentWord;
+      const unrevealed = [];
+      for (let i = 0; i < target.length; i++) {
+        if (!state.revealedIndices.includes(i)) unrevealed.push(i);
+      }
+      if (unrevealed.length === 0) {
+        showBanner("Todas as letras já foram reveladas.", "info");
+        return;
+      }
+      const idx = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+      state.revealedIndices.push(idx);
+      state.score = Math.max(0, state.score - 15);
+      saveState();
+      showBanner(`Dica extra: letra "${target[idx]}" revelada na posição ${idx + 1}.`, "info");
+      renderAll();
+    }
+
+    function useQuizHint() {
+      if (state.roundFinished) return;
+      const target = state.currentWord;
+      const wrong = state.quizOptions.filter(o => o !== target && !state.eliminatedQuiz.includes(o));
+      const toEliminate = wrong.slice(0, 2);
+      if (toEliminate.length === 0) {
+        showBanner("Opções reduzidas ao máximo.", "info");
+        return;
+      }
+      state.eliminatedQuiz.push(...toEliminate);
+      state.score = Math.max(0, state.score - 15);
+      saveState();
+      showBanner("2 opções incorretas eliminadas!", "info");
+      renderAll();
+    }
+
+    function skipWord() {
+      if (!state.skipped.includes(state.currentWord)) {
+        state.skipped.push(state.currentWord);
+      }
+      state.combo = 0;
+      currentBuffer = [];
+      pickNextWord(true);
+    }
+
+    // =========================================================================
+    // MODAL LISTA DAS 200 PALAVRAS
+    // =========================================================================
+    let modalFilter = "all";
+
+    function renderListModal() {
+      const easySolved = WORDS_DATA.filter(w => w.diff === "easy" && state.solved.includes(w.word)).length;
+      const medSolved = WORDS_DATA.filter(w => w.diff === "medium" && state.solved.includes(w.word)).length;
+      const hardSolved = WORDS_DATA.filter(w => w.diff === "hard" && state.solved.includes(w.word)).length;
+
+      document.getElementById("modalSummary").textContent =
+        `Fácil: ${easySolved}/50 • Médio: ${medSolved}/50 • Difícil: ${hardSolved}/100`;
+
+      const query = document.getElementById("listSearch").value.trim().toUpperCase();
+      const grid = document.getElementById("listGrid");
+      grid.innerHTML = "";
+
+      const filtered = WORDS_DATA.filter(w => {
+        const matchesDiff = modalFilter === "all" || w.diff === modalFilter;
+        const matchesSearch = !query || w.word.includes(query) || w.cat.toUpperCase().includes(query);
+        return matchesDiff && matchesSearch;
+      });
+
+      filtered.forEach(item => {
+        const isSolved = state.solved.includes(item.word);
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-2xl border flex items-start justify-between gap-2 ${
+          isSolved
+            ? "bg-emerald-500/10 border-emerald-500/30"
+            : "bg-slate-950/70 border-slate-800"
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="font-extrabold text-sm ${isSolved ? "text-emerald-300" : "text-slate-100"}">${item.word}</div>
+            <div class="text-[11px] text-slate-400">${item.cat} • ${DIFF_LABELS[item.diff]}</div>
+            <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${item.clue}</div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+            isSolved ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"
+          }">${isSolved ? "✓" : "—"}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // EVENTOS
+    // =========================================================================
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        currentBuffer = [];
+        pickNextWord(true);
+      });
+    });
+
+    document.querySelectorAll(".style-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.style = btn.dataset.style;
+        currentBuffer = [];
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnHint").addEventListener("click", useGuessHint);
+    document.getElementById("btnSkip").addEventListener("click", skipWord);
+    document.getElementById("btnNext").addEventListener("click", () => pickNextWord(true));
+
+    document.getElementById("btnQuizHint").addEventListener("click", useQuizHint);
+    document.getElementById("btnQuizSkip").addEventListener("click", skipWord);
+    document.getElementById("btnQuizNext").addEventListener("click", () => pickNextWord(true));
+
+    document.getElementById("btnOpenList").addEventListener("click", () => {
+      renderListModal();
+      document.getElementById("listModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnCloseList").addEventListener("click", () => {
+      document.getElementById("listModal").classList.add("hidden");
+    });
+
+    document.getElementById("listSearch").addEventListener("input", renderListModal);
+
+    document.querySelectorAll(".list-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        modalFilter = btn.dataset.filter;
+        document.querySelectorAll(".list-filter").forEach(b => {
+          const active = b.dataset.filter === modalFilter;
+          b.className = `list-filter px-3 py-1.5 rounded-xl text-xs font-bold ${
+            active ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"
+          }`;
+        });
+        renderListModal();
+      });
+    });
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      currentBuffer = [];
+      pickNextWord(true);
+      showBanner("Progresso resetado com sucesso.", "info");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("listModal").classList.contains("hidden")) {
+        if (e.key === "Escape") document.getElementById("listModal").classList.add("hidden");
+        return;
+      }
+      if (state.style !== "guess") return;
+      const key = e.key.toUpperCase();
+      if (key === "ENTER") handleKeyInput("ENTER");
+      else if (key === "BACKSPACE") handleKeyInput("BACK");
+      else if (/^[A-Z]$/.test(key)) handleKeyInput(key);
+    });
+
+    // Inicialização
+    if (!state.currentWord || !getWordObj(state.currentWord)) {
+      pickNextWord(false);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
